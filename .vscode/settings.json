@@ -1,0 +1,44 @@
+{
+  // ==========================================================================
+  // GitHub Governance Pack — VS Code Workspace Settings
+  // ==========================================================================
+  // These settings enforce governance-aligned defaults for development.
+  // Distribute this file in your repository's .vscode/ directory.
+  //
+  // WAF Pillars: Productivity, Application Security, Governance
+  // ==========================================================================
+
+  // --- GitHub Copilot ---
+  "github.copilot.enable": {
+    "*": true,
+    "plaintext": true,
+    "markdown": true,
+    "yaml": true
+  },
+
+  // Use repository-level custom instructions (.github/copilot-instructions.md)
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+
+  // NOTE: Content exclusion and public code filter are configured at the
+  // organization/enterprise level in GitHub UI — not in this file.
+  // See: policies/copilot-usage-policy.md
+
+  // --- Editor Governance Defaults ---
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+
+  // --- Security ---
+  "security.workspace.trust.untrustedFiles": "prompt",
+
+  // --- MCP Servers ---
+  // MCP server configuration is managed in .vscode/mcp.json
+  // Only servers approved per policies/mcp-server-policy.md
+  // should appear in that file.
+
+  // --- Formatting ---
+  "editor.formatOnSave": true,
+  "editor.rulers": [100, 120]
+}

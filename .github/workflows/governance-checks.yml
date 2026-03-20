@@ -1,0 +1,128 @@
+name: Governance Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-required-files:
+    name: Required Governance Files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check required files exist
+        run: |
+          MISSING=()
+          REQUIRED_FILES=(
+            ".github/copilot-instructions.md"
+            ".github/PULL_REQUEST_TEMPLATE.md"
+            ".vscode/mcp.json"
+            ".vscode/settings.json"
+            "AGENTS.md"
+            "LICENSE"
+          )
+
+          # Files that can be in multiple locations
+          CODEOWNERS_FOUND=false
+          for loc in .github/CODEOWNERS CODEOWNERS docs/CODEOWNERS; do
+            [[ -f "$loc" ]] && CODEOWNERS_FOUND=true && break
+          done
+          [[ "$CODEOWNERS_FOUND" == "false" ]] && MISSING+=("CODEOWNERS")
+
+          SECURITY_FOUND=false
+          for loc in SECURITY.md .github/SECURITY.md docs/SECURITY.md; do
+            [[ -f "$loc" ]] && SECURITY_FOUND=true && break
+          done
+          [[ "$SECURITY_FOUND" == "false" ]] && MISSING+=("SECURITY.md")
+
+          for f in "${REQUIRED_FILES[@]}"; do
+            [[ ! -f "$f" ]] && MISSING+=("$f")
+          done
+
+          if [[ ${#MISSING[@]} -gt 0 ]]; then
+            echo "::error::Missing required governance files:"
+            for f in "${MISSING[@]}"; do
+              echo "::error::  - $f"
+            done
+            exit 1
+          fi
+
+          echo "All required governance files present."
+
+  validate-mcp-config:
+    name: Validate MCP Configuration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate mcp.json is valid JSON
+        run: |
+          if [[ -f ".vscode/mcp.json" ]]; then
+            python3 -c "import json; json.load(open('.vscode/mcp.json'))" \
+              && echo "mcp.json: valid JSON" \
+              || { echo "::error::mcp.json is not valid JSON"; exit 1; }
+          fi
+
+      - name: Check for hardcoded secrets in mcp.json
+        run: |
+          if [[ -f ".vscode/mcp.json" ]]; then
+            # Check that no env values are hardcoded (should use ${input:...})
+            HARDCODED=$(python3 -c "
+          import json, sys
+          data = json.load(open('.vscode/mcp.json'))
+          issues = []
+          for name, server in data.get('servers', {}).items():
+              for key, val in server.get('env', {}).items():
+                  if not val.startswith('\${input:'):
+                      issues.append(f'{name}.env.{key} appears hardcoded')
+          if issues:
+              for i in issues:
+                  print(f'::warning::{i}')
+              sys.exit(1)
+          " 2>&1) && echo "No hardcoded secrets found in mcp.json" \
+                   || echo "$HARDCODED"
+          fi
+
+  validate-codeowners:
+    name: Validate CODEOWNERS Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check CODEOWNERS syntax
+        run: |
+          CODEOWNERS=""
+          for loc in .github/CODEOWNERS CODEOWNERS docs/CODEOWNERS; do
+            [[ -f "$loc" ]] && CODEOWNERS="$loc" && break
+          done
+
+          if [[ -z "$CODEOWNERS" ]]; then
+            echo "::warning::No CODEOWNERS file found"
+            exit 0
+          fi
+
+          ERRORS=0
+          LINE_NUM=0
+          while IFS= read -r line; do
+            ((LINE_NUM++))
+            [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+            PARTS=($line)
+            if [[ ${#PARTS[@]} -lt 2 ]]; then
+              echo "::error file=$CODEOWNERS,line=$LINE_NUM::Missing owner"
+              ((ERRORS++))
+            fi
+            for owner in "${PARTS[@]:1}"; do
+              if [[ ! "$owner" =~ ^@[a-zA-Z0-9_/-]+$ && ! "$owner" =~ ^[^@].*@.*\..+$ ]]; then
+                echo "::error file=$CODEOWNERS,line=$LINE_NUM::Invalid owner format: $owner"
+                ((ERRORS++))
+              fi
+            done
+          done < "$CODEOWNERS"
+
+          [[ $ERRORS -eq 0 ]] && echo "CODEOWNERS syntax valid" || exit 1

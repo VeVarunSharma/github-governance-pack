@@ -1,0 +1,35 @@
+# terraform.tfvars.example — Copy to terraform.tfvars and customize
+# DO NOT commit terraform.tfvars (it may contain sensitive values)
+
+github_org = "your-org-name"
+
+default_repository_permission         = "read"
+members_can_create_repositories       = false
+members_can_fork_private_repositories = false
+web_commit_signoff_required           = true
+
+dependabot_alerts_enabled                = true
+dependabot_security_updates_enabled      = true
+secret_scanning_enabled                  = true
+secret_scanning_push_protection_enabled  = true
+
+protected_branches             = ["main", "release/*"]
+required_approving_review_count = 2
+required_status_checks          = ["ci/build", "security/codeql"]
+
+teams = {
+  "platform-team" = {
+    description = "Platform engineering — org settings, CI/CD, templates"
+    maintainers = ["platform-lead"]
+    members     = ["engineer-1", "engineer-2"]
+  }
+  "security-team" = {
+    description = "Security — reviews, scanning, incident response"
+    maintainers = ["security-lead"]
+    members     = ["security-engineer-1"]
+  }
+  "team-leads" = {
+    description = "Technical leads — cross-team review"
+    members     = ["lead-1", "lead-2"]
+  }
+}

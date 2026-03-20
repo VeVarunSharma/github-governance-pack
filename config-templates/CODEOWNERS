@@ -1,0 +1,27 @@
+# CODEOWNERS — Code Ownership for Review Routing
+# Last matching pattern takes precedence.
+# Owners can be @org/team-name, @username, or email.
+
+# Default — catches everything not matched below
+*                           @org/platform-team
+
+# CI/CD and automation
+/.github/                   @org/platform-team @org/security-team
+
+# Security-sensitive paths
+/security/                  @org/security-team
+*.pem                       @org/security-team
+*.key                       @org/security-team
+
+# Infrastructure as Code
+*.tf                        @org/platform-team @org/security-team
+*.bicep                     @org/platform-team @org/security-team
+/infrastructure/            @org/platform-team @org/security-team
+
+# Dependency manifests
+package.json                @org/platform-team
+requirements.txt            @org/security-team
+go.mod                      @org/security-team
+
+# Documentation
+*.md                        @org/team-leads

@@ -1,0 +1,62 @@
+# ==============================================================================
+# .gitattributes — Consistent File Handling Across Platforms
+# ==============================================================================
+# Governance Alignment:
+#   WAF Pillars: Collaboration, Productivity
+#   Purpose: Ensure consistent line endings, diff behavior, and merge
+#            strategies across developer machines and CI systems.
+# ==============================================================================
+
+# Default: auto-detect text files and normalize line endings to LF
+* text=auto eol=lf
+
+# Explicitly declare text files
+*.md text diff=markdown
+*.txt text
+*.csv text
+*.json text
+*.yml text
+*.yaml text
+*.xml text
+*.html text
+*.css text
+*.js text linguist-language=JavaScript
+*.ts text linguist-language=TypeScript
+*.py text diff=python
+*.rb text diff=ruby
+*.java text diff=java
+*.go text diff=golang
+*.rs text diff=rust
+*.sh text eol=lf
+*.bash text eol=lf
+*.tf text
+*.bicep text
+*.sql text
+
+# Windows-specific scripts keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files — do not diff or merge
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.tar.gz binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+
+# Lock files — exact merge (do not auto-merge)
+package-lock.json -diff merge=binary
+yarn.lock -diff merge=binary
+
+# Governance-sensitive files — always show full diff
+CODEOWNERS text diff
+LICENSE text diff
+SECURITY.md text diff

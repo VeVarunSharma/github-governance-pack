@@ -1,0 +1,47 @@
+# ==============================================================================
+# EditorConfig — Consistent Formatting Across Editors
+# ==============================================================================
+# This file enforces consistent coding styles across different editors and IDEs.
+# See: https://editorconfig.org
+#
+# Governance Alignment:
+#   WAF Pillars: Productivity, Collaboration
+#   Purpose: Eliminate formatting inconsistencies that create noisy diffs
+#            and obscure meaningful code changes during review.
+# ==============================================================================
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+# Markdown uses trailing spaces for line breaks
+trim_trailing_whitespace = false
+
+[*.{py,pyx}]
+indent_size = 4
+
+[*.{java,cs,go}]
+indent_size = 4
+
+[*.{tf,tfvars}]
+indent_size = 2
+
+[Makefile]
+indent_style = tab
+
+[*.{json,jsonc}]
+indent_size = 2
+insert_final_newline = true
+
+[*.yml]
+indent_size = 2
+
+[*.yaml]
+indent_size = 2

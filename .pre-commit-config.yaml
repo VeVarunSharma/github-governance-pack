@@ -1,0 +1,65 @@
+# ==============================================================================
+# Pre-Commit Hooks — Local Governance Guardrails
+# ==============================================================================
+# Install: pip install pre-commit && pre-commit install
+#
+# Governance Alignment:
+#   WAF Pillars: Application Security, Governance, Productivity
+#   Purpose: Catch governance violations before they reach a pull request.
+#            These hooks run locally on every commit.
+# ==============================================================================
+
+repos:
+  # --- General Quality ---
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      # Prevent large files from being committed
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+
+      # Ensure files end with a newline
+      - id: end-of-file-fixer
+
+      # Remove trailing whitespace
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+      # Validate YAML syntax
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+
+      # Validate JSON syntax
+      - id: check-json
+
+      # Prevent commits to main/master directly
+      - id: no-commit-to-branch
+        args: ['--branch', 'main', '--branch', 'master']
+
+      # Check for merge conflict markers
+      - id: check-merge-conflict
+
+      # Detect files that would conflict on case-insensitive filesystems
+      - id: check-case-conflict
+
+  # --- Secret Detection ---
+  # Defense-in-depth: catches secrets before push protection
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.22.1
+    hooks:
+      - id: gitleaks
+
+  # --- Conventional Commits ---
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.0.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [docs, feat, fix, chore, refactor, ci, test, perf]
+
+  # --- Markdown Linting ---
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.44.0
+    hooks:
+      - id: markdownlint
+        args: ['--disable', 'MD013', 'MD033', 'MD041', '--']

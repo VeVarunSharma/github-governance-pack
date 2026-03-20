@@ -1,0 +1,90 @@
+# ==============================================================================
+# .gitignore — Prevent Sensitive and Non-Essential Files from Being Committed
+# ==============================================================================
+# Governance Alignment:
+#   WAF Pillars: Application Security, Governance
+#   Purpose: Prevent secrets, credentials, build artifacts, and local
+#            configuration from entering version control.
+# ==============================================================================
+
+# --- Secrets and Credentials ---
+# These patterns prevent common secret file types from being committed.
+# This is a defense-in-depth measure alongside GitHub's push protection.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+**/secrets/
+**/credentials/
+*.keystore
+service-account*.json
+
+# --- Terraform ---
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# --- IDE and Editor ---
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Note: .vscode/ is NOT ignored — it contains governance config files
+# (.vscode/mcp.json, .vscode/settings.json, .vscode/extensions.json)
+# that are intentionally committed. However, local-only files are excluded:
+.vscode/*.log
+.vscode/.ropeproject
+
+# --- Build Artifacts ---
+dist/
+build/
+out/
+target/
+bin/
+obj/
+*.dll
+*.exe
+*.o
+*.so
+*.dylib
+
+# --- Dependencies ---
+node_modules/
+vendor/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pip/
+
+# --- OS Files ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.lnk
+
+# --- Logs ---
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Coverage and Test Artifacts ---
+coverage/
+.nyc_output/
+*.lcov
+htmlcov/
+.pytest_cache/
+.coverage
